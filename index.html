@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#1a0b2e">
+<title>星空の占い ✦ 今日の運勢</title>
+<style>
+  :root{
+    --bg1:#1a0b2e;
+    --bg2:#2b1055;
+    --bg3:#0d061c;
+    --gold:#e8c66a;
+    --gold-soft:#f6e3a8;
+    --gold-deep:#caa24f;
+    --purple:#6a3fb5;
+    --purple-light:#b08cff;
+    --panel:#241046;
+    --ink:#f3ecff;
+  }
+
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{height:100%;margin:0;}
+
+  body{
+    font-family:"Hiragino Mincho ProN","Yu Mincho",serif;
+    color:var(--ink);
+    background:
+      radial-gradient(1200px 700px at 50% -10%, #3a1a6e 0%, transparent 60%),
+      linear-gradient(160deg, var(--bg2) 0%, var(--bg1) 45%, var(--bg3) 100%);
+    background-attachment:fixed;
+    min-height:100dvh;
+    display:flex;flex-direction:column;align-items:center;
+    overflow-x:hidden;position:relative;
+    padding:26px 20px 48px;
+  }
+
+  /* 星空 */
+  #stars,#stars2,#stars3{position:fixed;inset:0;pointer-events:none;z-index:0;}
+  .star{position:absolute;border-radius:50%;background:#fff;
+    animation:tw var(--d,3s) ease-in-out infinite alternate;opacity:.8;}
+  @keyframes tw{from{opacity:.15;transform:scale(.6);}to{opacity:1;transform:scale(1.1);}}
+  .shoot{position:fixed;width:2px;height:2px;border-radius:50%;
+    background:#fff;box-shadow:0 0 8px 2px #fff;z-index:0;pointer-events:none;opacity:0;}
+
+  .wrap{position:relative;z-index:2;width:100%;max-width:430px;
+    display:flex;flex-direction:column;align-items:center;gap:20px;}
+
+  header{text-align:center;margin-top:6px;}
+  .crest{font-size:30px;letter-spacing:8px;color:var(--gold);
+    text-shadow:0 0 18px rgba(232,198,106,.6);}
+  h1{margin:8px 0 4px;font-size:24px;font-weight:600;letter-spacing:3px;
+    background:linear-gradient(90deg,var(--gold-soft),var(--gold),var(--gold-soft));
+    -webkit-background-clip:text;background-clip:text;color:transparent;}
+  .sub{margin:0;font-size:12px;letter-spacing:2px;color:var(--purple-light);opacity:.9;}
+
+  /* 星座セレクト */
+  .zodiac-box{width:100%;text-align:center;}
+  .zodiac-box label{display:block;font-size:11.5px;letter-spacing:2px;
+    color:var(--purple-light);margin-bottom:8px;}
+  select{
+    appearance:none;-webkit-appearance:none;
+    background:rgba(40,18,80,.7);color:var(--gold-soft);
+    border:1px solid rgba(232,198,106,.45);border-radius:14px;
+    padding:13px 40px 13px 18px;
+    font-family:inherit;font-size:16px;letter-spacing:2px;
+    text-align:center;text-align-last:center;
+    background-image:linear-gradient(45deg,transparent 50%,var(--gold) 50%),
+                     linear-gradient(135deg,var(--gold) 50%,transparent 50%);
+    background-position:calc(100% - 19px) 50%,calc(100% - 14px) 50%;
+    background-size:5px 5px,5px 5px;background-repeat:no-repeat;
+    outline:none;min-width:200px;
+  }
+
+  /* 大きな星座シンボル */
+  .sign-emblem{
+    width:150px;height:150px;border-radius:50%;
+    display:flex;align-items:center;justify-content:center;
+    border:1.5px solid rgba(232,198,106,.55);
+    background:radial-gradient(circle at 50% 35%, #3a1d70 0%, var(--panel) 65%);
+    box-shadow:0 0 30px rgba(150,90,230,.35) inset,0 10px 30px rgba(0,0,0,.45);
+    position:relative;
+  }
+  .sign-emblem::before{content:"";position:absolute;inset:-12px;border-radius:50%;
+    border:1px dashed rgba(232,198,106,.3);animation:spin 22s linear infinite;}
+  @keyframes spin{to{transform:rotate(360deg);}}
+  .sign-emblem .sym{font-size:74px;color:var(--gold);
+    text-shadow:0 0 20px rgba(232,198,106,.6);line-height:1;}
+
+  /* ボタン */
+  .btn{border:none;cursor:pointer;
+    font-family:inherit;font-size:16px;letter-spacing:3px;font-weight:600;color:#2a1550;
+    padding:16px 34px;border-radius:40px;
+    background:linear-gradient(120deg,#f6e3a8,#e8c66a 55%,#caa24f 100%);
+    box-shadow:0 8px 26px rgba(232,198,106,.4),0 0 0 1px rgba(255,255,255,.25) inset;
+    transition:transform .15s ease,opacity .3s;
+    position:relative;overflow:hidden;}
+  .btn:active{transform:translateY(2px) scale(.99);}
+  .btn:disabled{opacity:.55;cursor:default;}
+  .btn .shine{position:absolute;top:0;left:-60%;width:50%;height:100%;
+    background:linear-gradient(100deg,transparent,rgba(255,255,255,.7),transparent);
+    transform:skewX(-20deg);animation:shine 3.2s ease-in-out infinite;}
+  @keyframes shine{0%,60%{left:-60%;}100%{left:130%;}}
+
+  /* 結果 */
+  .result{width:100%;
+    background:rgba(28,14,58,.66);
+    border:1px solid rgba(232,198,106,.3);border-radius:20px;
+    padding:22px 20px 24px;
+    backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+    box-shadow:0 10px 30px rgba(0,0,0,.4);
+    opacity:0;transform:translateY(18px);
+    transition:opacity .7s ease,transform .7s ease;pointer-events:none;}
+  .result.show{opacity:1;transform:translateY(0);pointer-events:auto;}
+
+  .result .headline{text-align:center;font-size:19px;letter-spacing:1px;color:var(--gold-soft);
+    padding-bottom:8px;}
+  .result .stars-rate{text-align:center;font-size:20px;letter-spacing:4px;color:var(--gold);
+    margin-top:2px;padding-bottom:14px;border-bottom:1px solid rgba(232,198,106,.25);}
+  .result .stars-rate small{display:block;font-size:11px;letter-spacing:2px;
+    color:var(--purple-light);margin-top:4px;}
+
+  .result h3{display:flex;align-items:center;gap:7px;
+    font-size:13.5px;letter-spacing:2px;color:var(--gold);margin:18px 0 6px;}
+  .result h3::before{content:"✦";font-size:12px;}
+  .result p{margin:0;font-size:15px;line-height:1.9;color:var(--ink);}
+  .result .advice{margin-top:6px;padding:14px 15px;border-radius:14px;
+    background:linear-gradient(120deg,rgba(106,63,181,.35),rgba(232,198,106,.12));
+    border:1px solid rgba(232,198,106,.25);font-size:14.5px;line-height:1.85;}
+
+  /* カテゴリ別 */
+  .cats{display:flex;gap:8px;margin-top:16px;}
+  .cats .c{flex:1;text-align:center;background:rgba(40,18,80,.5);
+    border:1px solid rgba(232,198,106,.2);border-radius:12px;padding:10px 2px;}
+  .cats .c .k{font-size:11px;letter-spacing:1px;color:var(--purple-light);}
+  .cats .c .s{font-size:12px;color:var(--gold);margin-top:4px;letter-spacing:1px;}
+
+  .lucky{display:flex;gap:10px;margin-top:12px;}
+  .lucky .item{flex:1;text-align:center;background:rgba(40,18,80,.5);
+    border:1px solid rgba(232,198,106,.2);border-radius:12px;padding:10px 4px;}
+  .lucky .k{font-size:10px;letter-spacing:1px;color:var(--purple-light);}
+  .lucky .v{font-size:14px;color:var(--gold-soft);margin-top:4px;}
+
+  .warm{text-align:center;font-size:12.5px;color:var(--purple-light);
+    margin-top:18px;letter-spacing:1px;line-height:1.7;opacity:.95;}
+
+  footer{margin-top:24px;font-size:10.5px;letter-spacing:2px;color:rgba(176,140,255,.5);text-align:center;}
+
+  @media (max-width:360px){.sign-emblem{width:124px;height:124px;}.sign-emblem .sym{font-size:60px;}h1{font-size:21px;}}
+</style>
+</head>
+<body>
+<div id="stars"></div><div id="stars2"></div><div id="stars3"></div>
+
+<div class="wrap">
+  <header>
+    <div class="crest">✦ ☾ ✦</div>
+    <h1>星空の占い</h1>
+    <p class="sub">A LITTLE LIGHT TO START YOUR DAY</p>
+  </header>
+
+  <div class="zodiac-box">
+    <label>あなたの星座を選んでください</label>
+    <select id="zodiac">
+      <option value="0">♈ おひつじ座</option>
+      <option value="1">♉ おうし座</option>
+      <option value="2">♊ ふたご座</option>
+      <option value="3">♋ かに座</option>
+      <option value="4">♌ しし座</option>
+      <option value="5">♍ おとめ座</option>
+      <option value="6">♎ てんびん座</option>
+      <option value="7">♏ さそり座</option>
+      <option value="8">♐ いて座</option>
+      <option value="9">♑ やぎ座</option>
+      <option value="10">♒ みずがめ座</option>
+      <option value="11">♓ うお座</option>
+    </select>
+  </div>
+
+  <div class="sign-emblem"><span class="sym" id="signSym">♈</span></div>
+
+  <button class="btn" id="drawBtn"><span class="shine"></span>今日の運勢を占う</button>
+
+  <div class="result" id="result">
+    <div class="headline" id="resHeadline"></div>
+    <div class="stars-rate" id="resStars"></div>
+    <h3>今日のあなたへ</h3>
+    <p id="resMessage"></p>
+    <h3>今日のアドバイス</h3>
+    <div class="advice" id="resAdvice"></div>
+    <div class="cats">
+      <div class="c"><div class="k">仕事・学び</div><div class="s" id="catWork"></div></div>
+      <div class="c"><div class="k">恋愛・人間</div><div class="s" id="catLove"></div></div>
+      <div class="c"><div class="k">金運</div><div class="s" id="catMoney"></div></div>
+    </div>
+    <div class="lucky">
+      <div class="item"><div class="k">ラッキーカラー</div><div class="v" id="resColor"></div></div>
+      <div class="item"><div class="k">ラッキーアイテム</div><div class="v" id="resItem"></div></div>
+      <div class="item"><div class="k">ラッキーナンバー</div><div class="v" id="resNum"></div></div>
+    </div>
+    <div class="warm" id="resWarm"></div>
+  </div>
+
+  <footer>あなたの一日に、やさしい光がさしますように。</footer>
+</div>
+
+<script>
+/* ===== 星空を生成 ===== */
+function makeStars(id,count,sizeMax){
+  const c=document.getElementById(id),f=document.createDocumentFragment();
+  for(let i=0;i<count;i++){
+    const s=document.createElement('div');s.className='star';
+    const sz=Math.random()*sizeMax+0.6;
+    s.style.width=s.style.height=sz+'px';
+    s.style.left=Math.random()*100+'%';
+    s.style.top=Math.random()*100+'%';
+    s.style.setProperty('--d',(Math.random()*3+1.5)+'s');
+    s.style.animationDelay=(Math.random()*3)+'s';
+    if(Math.random()<0.15)s.style.background='#f6e3a8';
+    f.appendChild(s);
+  }
+  c.appendChild(f);
+}
+makeStars('stars',70,1.6);
+makeStars('stars2',40,2.2);
+makeStars('stars3',18,2.8);
+
+/* 流れ星 */
+function shootingStar(){
+  const s=document.createElement('div');s.className='shoot';
+  s.style.left=(Math.random()*60+20)+'vw';
+  s.style.top=(Math.random()*30+5)+'vh';
+  document.body.appendChild(s);
+  s.animate([
+    {transform:'translate(0,0)',opacity:0},
+    {opacity:1,offset:.1},
+    {transform:'translate(-180px,160px)',opacity:0}
+  ],{duration:1100,easing:'ease-in'});
+  setTimeout(()=>s.remove(),1200);
+}
+setInterval(()=>{if(Math.random()<0.5)shootingStar();},4200);
+
+/* ===== 星座データ ===== */
+const signs=[
+  {name:"おひつじ座",sym:"♈",
+   messages:[
+     "今日のおひつじ座は、心の中に小さな火がともる一日。やってみたいと思ったことに、まっすぐ向かっていける勢いがあります。",
+     "今日のおひつじ座は、最初の一歩がスムーズに踏み出せる日。あなたの行動力が、まわりにも明るい風を運びます。"],
+   advices:["迷ったら、考えるより先に動いてみて。あなたの『今やりたい』という気持ちが、今日いちばんの羅針盤です。",
+     "完璧じゃなくて大丈夫。小さく始めた一歩が、夕方には嬉しい形になっています。"],
+   color:"スカーレット",item:"赤いペン"},
+  {name:"おうし座",sym:"♉",
+   messages:[
+     "今日のおうし座は、地に足のついた安定感に包まれる日。あわてず自分のペースを守るほど、心地よい一日になります。",
+     "今日のおうし座は、五感が喜ぶものに恵まれる日。おいしいものや好きな香りが、運気をやさしく整えてくれます。"],
+   advices:["今日は『心地よさ』を基準に選んでみて。あなたがほっとできる選択が、いちばん正解に近い道です。",
+     "急かされても、自分のリズムを大切に。じっくり進めたことほど、しっかり実を結びます。"],
+   color:"フォレストグリーン",item:"お気に入りのマグカップ"},
+  {name:"ふたご座",sym:"♊",
+   messages:[
+     "今日のふたご座は、好奇心がきらきら輝く日。耳に入る情報や、ふとした会話の中に、嬉しいヒントが隠れています。",
+     "今日のふたご座は、言葉が軽やかに弾む日。あなたの一言が場をなごませ、思わぬご縁につながりそうです。"],
+   advices:["気になったことは、その場で調べたり聞いたりしてみて。今日の小さな好奇心が、明日の楽しみを連れてきます。",
+     "迷ったら、人と話してみるのが吉。会話の中であなたの気持ちがすっと整理されます。"],
+   color:"レモンイエロー",item:"スマホのメモ帳"},
+  {name:"かに座",sym:"♋",
+   messages:[
+     "今日のかに座は、心がやわらかくあたたまる一日。身近な人とのささやかなやりとりが、あなたを優しく満たしてくれます。",
+     "今日のかに座は、居心地のよさに守られる日。無理に頑張らなくても、自然体でいるあなたがいちばん輝きます。"],
+   advices:["今日は『安心できる場所』を大切に。家やお気に入りの空間で過ごす時間が、あなたの力をそっと回復させます。",
+     "誰かに『ありがとう』を伝えてみて。あなたの優しさが巡って、あたたかい一日に変わっていきます。"],
+   color:"パールホワイト",item:"あたたかい飲みもの"},
+  {name:"しし座",sym:"♌",
+   messages:[
+     "今日のしし座は、あなたらしい輝きが自然とにじみ出る日。堂々としているほど、まわりがあなたを頼りにします。",
+     "今日のしし座は、誰かを照らす太陽のような存在になれる日。あなたの笑顔が、その場をぱっと明るくします。"],
+   advices:["今日は遠慮しすぎないで。あなたが前に出ることで、まわりも安心してついてきてくれます。",
+     "自分を少しだけ褒めてあげて。胸を張ったあなたの姿が、今日いちばんの魅力になります。"],
+   color:"ゴールド",item:"明るい色の服"},
+  {name:"おとめ座",sym:"♍",
+   messages:[
+     "今日のおとめ座は、細やかな気づきが冴える日。あなたのていねいさが、まわりからそっと感謝される一日です。",
+     "今日のおとめ座は、身のまわりを整えると運気が上がる日。小さな片づけが、心まですっきりさせてくれます。"],
+   advices:["完璧を目指しすぎず、80点で前に進んでみて。あなたはもう十分よくやっています。",
+     "気づいた小さなことを、ひとつ整えてみて。その積み重ねが、今日の安心につながります。"],
+   color:"ベージュ",item:"清潔なハンカチ"},
+  {name:"てんびん座",sym:"♎",
+   messages:[
+     "今日のてんびん座は、バランス感覚が光る日。あなたの公平なまなざしが、まわりに心地よい調和を生みます。",
+     "今日のてんびん座は、美しいものに心が動く日。洗練された選択が、あなたの一日に品のよい彩りを添えます。"],
+   advices:["迷ったときは、どちらが『心地よいか』で決めてみて。あなたの感覚は、ちゃんと正解を知っています。",
+     "今日は人との間に立つと吉。あなたの柔らかな調整力が、みんなを笑顔にします。"],
+   color:"ペールピンク",item:"鏡"},
+  {name:"さそり座",sym:"♏",
+   messages:[
+     "今日のさそり座は、内に秘めた情熱がじんわり力をくれる日。一度決めたことに、深く集中できる強さがあります。",
+     "今日のさそり座は、直感がするどく働く日。心がふと感じたことを、信じて進んで大丈夫です。"],
+   advices:["今日はひとつのことにじっくり向き合ってみて。あなたの集中力が、思いがけない深い結果を生みます。",
+     "心の声に正直に。あなたの『なんとなく』には、ちゃんと意味があります。"],
+   color:"ディープレッド",item:"お守り"},
+  {name:"いて座",sym:"♐",
+   messages:[
+     "今日のいて座は、新しい世界に心が開く日。いつもと違う道や、初めてのことに、わくわくする出会いが待っています。",
+     "今日のいて座は、前向きさが追い風になる日。あなたの明るい一言が、まわりの背中も押してくれます。"],
+   advices:["気になる場所へ、一歩足をのばしてみて。今日の小さな冒険が、心をのびのびと自由にします。",
+     "細かいことは気にしすぎないで。大きな視点で見れば、今日はぜんぶうまくいっています。"],
+   color:"ターコイズ",item:"行ったことのないお店の地図"},
+  {name:"やぎ座",sym:"♑",
+   messages:[
+     "今日のやぎ座は、こつこつ続けてきたことが形になる日。あなたの誠実さを、見ていてくれる人がちゃんといます。",
+     "今日のやぎ座は、落ち着いた判断が信頼を集める日。あせらず着実に進むほど、確かな安心が積み上がります。"],
+   advices:["今日はひとつ、小さな目標を立ててみて。それをやり遂げた達成感が、あなたの自信になります。",
+     "がんばり屋のあなたへ。たまには肩の力を抜く時間も、ちゃんと前進のうちです。"],
+   color:"チャコールグレー",item:"手帳"},
+  {name:"みずがめ座",sym:"♒",
+   messages:[
+     "今日のみずがめ座は、ひらめきが舞い降りる日。あなたらしいユニークな発想が、まわりに新鮮な驚きを届けます。",
+     "今日のみずがめ座は、自由な心が運を呼ぶ日。型にはまらないあなたの視点が、今日の鍵になります。"],
+   advices:["『こうあるべき』を少し手放してみて。あなたらしい発想が、思わぬ突破口を開きます。",
+     "気の合う人とのつながりを大切に。ゆるやかな仲間意識が、今日をあたたかくします。"],
+   color:"エレクトリックブルー",item:"イヤホン"},
+  {name:"うお座",sym:"♓",
+   messages:[
+     "今日のうお座は、やさしさと想像力が満ちる日。あなたの思いやりが、まわりの心をそっとほどいていきます。",
+     "今日のうお座は、感受性がやわらかく輝く日。音楽や物語に触れると、心がうるおい運気も整います。"],
+   advices:["今日は自分の気持ちにも、たっぷり優しくしてあげて。あなたが満たされると、世界はもっと優しく見えます。",
+     "心が動いたものを、大切に味わってみて。あなたの繊細さは、今日いちばんの宝物です。"],
+   color:"ラベンダー",item:"好きな音楽"},
+];
+
+const warmWords=[
+  "今日のあなたは、ちゃんと大丈夫。深呼吸して、いってらっしゃい。",
+  "うまくいってもいかなくても、あなたの一日には価値があります。",
+  "焦らなくて平気。あなたのペースで進めば、それでいいのです。",
+  "今日もあなたが、あなたらしくいられますように。",
+  "小さな『いいこと』を、ひとつ見つけられる一日になりますように。"
+];
+const headlines=["今日は素敵な一日になりそう","おだやかで満ち足りた一日に","小さな幸運が舞い込む予感","あなたらしく輝ける一日","やさしい追い風が吹く日"];
+const catLabels=["絶好調","好調","おだやか","ぼちぼち"];
+
+const sel=document.getElementById('zodiac');
+const symEl=document.getElementById('signSym');
+const btn=document.getElementById('drawBtn');
+const result=document.getElementById('result');
+let busy=false;
+
+sel.addEventListener('change',()=>{symEl.textContent=signs[+sel.value].sym;});
+
+function pick(arr,seed){return arr[seed%arr.length];}
+function stars(seed){const n=3+(seed%3);return "★".repeat(n)+"☆".repeat(5-n);}
+
+function draw(){
+  if(busy)return;
+  busy=true;btn.disabled=true;
+  const i=+sel.value;
+  const s=signs[i];
+  // 日付＋星座でその日らしさを出しつつ、引くたびの変化も少し
+  const day=Math.floor(Date.now()/86400000);
+  const base=day+i*31;
+  const r=base+Math.floor(Math.random()*7);
+
+  symEl.textContent=s.sym;
+  result.classList.remove('show');
+
+  setTimeout(()=>{
+    document.getElementById('resHeadline').textContent="今日の"+s.name+"の運勢";
+    const rate=3+(r%3);
+    document.getElementById('resStars').innerHTML="★".repeat(rate)+"☆".repeat(5-rate)+
+      "<small>"+pick(headlines,r)+"</small>";
+    document.getElementById('resMessage').textContent=pick(s.messages,r);
+    document.getElementById('resAdvice').textContent=pick(s.advices,r+1);
+    document.getElementById('catWork').textContent=pick(catLabels,r);
+    document.getElementById('catLove').textContent=pick(catLabels,r+2);
+    document.getElementById('catMoney').textContent=pick(catLabels,r+4);
+    document.getElementById('resColor').textContent=s.color;
+    document.getElementById('resItem').textContent=s.item;
+    document.getElementById('resNum').textContent=(r%9)+1;
+    document.getElementById('resWarm').textContent=pick(warmWords,r);
+
+    result.classList.add('show');
+    shootingStar();
+    result.scrollIntoView({behavior:'smooth',block:'nearest'});
+
+    btn.disabled=false;
+    const shine=btn.querySelector('.shine');
+    btn.textContent="もう一度占う";
+    if(shine)btn.prepend(shine);
+    busy=false;
+  },450);
+}
+
+btn.addEventListener('click',draw);
+</script>
+</body>
+</html>
